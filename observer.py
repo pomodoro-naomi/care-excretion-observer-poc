@@ -23,6 +23,7 @@ class ExcretionObserver:
         self.suppository_logs: dict[str, datetime] = {}
         self.visit_history: dict[str, List[datetime]] = {}
         self.confirmed_records: List[dict] = []
+        self.unobserved_records: List[dict] = []  # 未観測・判定保留も記録として残す
 
     def record_suppository(self, resident_id: str, administered_at: datetime):
         """座薬投与を記録し、30分間の『トイレ施錠不要・高感度観測ウィンドウ』を開始"""
@@ -87,10 +88,12 @@ class ExcretionObserver:
             if in_suppository_window
             else ObservationStatus.NULL_UNOBSERVED
         )
-        return {
+        record = {
             "timestamp": event.timestamp.strftime("%H:%M"),
             "resident_id": rid,
             "status": fallback_status.value,
             "high_alert_mode": in_suppository_window or is_frequent,
             "note": "未観測（Null）として記録。記録空白による誤った下剤投与を防止",
         }
+        self.unobserved_records.append(record)
+        return record

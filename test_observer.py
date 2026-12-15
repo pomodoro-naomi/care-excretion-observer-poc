@@ -53,3 +53,12 @@ def test_frequent_visits_catch_stool_on_third_try():
     )
     assert res["status"] == ObservationStatus.CONFIRMED_STOOL.value
     assert res["high_alert_mode"] is True
+
+
+def test_unobserved_event_is_kept_in_records():
+    obs = ExcretionObserver()
+    ev = ToiletSensorEvent(timestamp=datetime(2026, 12, 15, 10, 0), resident_id="A")
+    rec = obs.process_sensor_event(ev)
+    assert rec["status"] == ObservationStatus.NULL_UNOBSERVED.value
+    assert obs.unobserved_records == [rec]
+    assert obs.confirmed_records == []
