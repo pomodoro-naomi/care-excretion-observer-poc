@@ -7,7 +7,7 @@ class ObservationStatus(str, Enum):
     CONFIRMED_STOOL = "排便確認（正常記録）"
     SUPPOSITORY_EFFECTIVE = "座薬効果あり（排便確認）"
     SUPPOSITORY_EXPELLED = "座薬流出疑い（投与5分未満の排出・要再確認）"
-    SUPPOSITORY_UNCONFIRMED = "座薬後・未排便（経過観察中）"
+    SUPPOSITORY_UNCONFIRMED = "座薬後・排便未確認（経過観察中）"
     NULL_UNOBSERVED = "未観測（センサー未検知・判定保留）"
 
 class ToiletSensorEvent(BaseModel):

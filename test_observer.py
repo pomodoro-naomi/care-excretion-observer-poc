@@ -62,3 +62,22 @@ def test_unobserved_event_is_kept_in_records():
     assert rec["status"] == ObservationStatus.NULL_UNOBSERVED.value
     assert obs.unobserved_records == [rec]
     assert obs.confirmed_records == []
+
+
+def test_unobserved_event_after_suppository_stays_out_of_confirmed_records():
+    obs = ExcretionObserver()
+    base = datetime(2026, 12, 15, 10, 0)
+    obs.record_suppository("A", base)
+
+    rec = obs.process_sensor_event(
+        ToiletSensorEvent(
+            timestamp=base + timedelta(minutes=18),
+            resident_id="A",
+            flushed=True,
+        )
+    )
+
+    assert rec["status"] == "座薬後・排便未確認（経過観察中）"
+    assert rec["high_alert_mode"] is True
+    assert obs.unobserved_records == [rec]
+    assert obs.confirmed_records == []
