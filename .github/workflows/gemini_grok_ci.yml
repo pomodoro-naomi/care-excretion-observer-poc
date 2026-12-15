@@ -45,16 +45,21 @@ jobs:
               "観点から改善ポイントを3点以内で簡潔に指摘してください。\n\n" + code
           )
 
-          res = requests.post(
-              "https://api.x.ai/v1/chat/completions",
-              headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-              json={
-                  "model": "grok-3-latest",
-                  "messages": [{"role": "user", "content": prompt}],
-                  "temperature": 0.3,
-              },
-              timeout=60,
-          )
-          print("=== Grok Field Audit Result ===")
-          print(res.json()["choices"][0]["message"]["content"])
+          # 参考用のレビューなので、APIの不調でCI全体を失敗させない
+          try:
+              res = requests.post(
+                  "https://api.x.ai/v1/chat/completions",
+                  headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                  json={
+                      "model": "grok-3-latest",
+                      "messages": [{"role": "user", "content": prompt}],
+                      "temperature": 0.3,
+                  },
+                  timeout=60,
+              )
+              res.raise_for_status()
+              print("=== Grok Field Audit Result ===")
+              print(res.json()["choices"][0]["message"]["content"])
+          except Exception as e:
+              print(f"Grok audit skipped due to an error: {type(e).__name__}")
           EOF

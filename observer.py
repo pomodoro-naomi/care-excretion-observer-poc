@@ -26,7 +26,7 @@ class ExcretionObserver:
         self.unobserved_records: List[dict] = []  # 未観測・判定保留も記録として残す
 
     def record_suppository(self, resident_id: str, administered_at: datetime):
-        """座薬投与を記録し、30分間の『トイレ施錠不要・高感度観測ウィンドウ』を開始"""
+        """座薬投与を記録し、30分間の『高感度観測ウィンドウ』を開始"""
         self.suppository_logs[resident_id] = administered_at
 
     def _is_frequent_visitor(self, resident_id: str, current_time: datetime) -> bool:
@@ -77,7 +77,7 @@ class ExcretionObserver:
                 "bristol_scale": event.bristol_scale,
                 "volume": event.volume_level,
                 "high_alert_mode": in_suppository_window or is_frequent,
-                "note": "トイレを施錠せず本人の自律行動を維持したまま自動記録完了",
+                "note": "本人の自律的な行動を妨げずに自動記録完了",
             }
             self.confirmed_records.append(record)
             return record
