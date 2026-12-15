@@ -1,0 +1,60 @@
+name: Care Observer PoC - Test & Grok Edge-Case Review
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-ai-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Pytest (Field Scenarios)
+        run: pytest -v
+
+      - name: Ask Grok (xAI API) for Field Edge-Case Audit
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+        run: |
+          python - << 'EOF'
+          import os, requests
+
+          api_key = os.getenv("XAI_API_KEY")
+          if not api_key:
+              print("XAI_API_KEY is not set. Skipping Grok audit.")
+              exit(0)
+
+          with open("observer.py", "r", encoding="utf-8") as f:
+              code = f.read()
+
+          prompt = (
+              "あなたは介護現場の業務設計とエッジAIに精通したレビュアーです。"
+              "以下の排泄観測コード（observer.py）について、"
+              "現場で起きうる意地悪なエッジケース（例：複数人の連続入室、センサー誤検知、座薬流出など）の"
+              "観点から改善ポイントを3点以内で簡潔に指摘してください。\n\n" + code
+          )
+
+          res = requests.post(
+              "https://api.x.ai/v1/chat/completions",
+              headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+              json={
+                  "model": "grok-3-latest",
+                  "messages": [{"role": "user", "content": prompt}],
+                  "temperature": 0.3,
+              },
+              timeout=60,
+          )
+          print("=== Grok Field Audit Result ===")
+          print(res.json()["choices"][0]["message"]["content"])
+          EOF
